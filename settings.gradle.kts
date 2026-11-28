@@ -32,8 +32,6 @@ if (!startParameter.projectProperties.containsKey("check_publication")) {
     include(":lifecycle-reaktive")
     include(":state-keeper")
     include(":state-keeper-benchmarks")
-    include(":instance-keeper")
-    include(":back-handler")
 } else {
     include(":tools:check-publication")
 }
