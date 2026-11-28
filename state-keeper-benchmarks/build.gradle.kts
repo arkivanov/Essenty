@@ -1,7 +1,6 @@
 import com.arkivanov.gradle.setupAndroidLibrary
 
 plugins {
-    id("kotlin-android")
     id("com.android.library")
     id("kotlinx-serialization")
     id("kotlin-parcelize")
@@ -19,5 +18,6 @@ dependencies {
     implementation(project(":state-keeper"))
     implementation(deps.jetbrains.kotlinx.kotlinxSerializationJson)
     testImplementation(kotlin("test"))
+    testImplementation(deps.junit.junit)
     testImplementation(deps.robolectric.robolectric)
 }

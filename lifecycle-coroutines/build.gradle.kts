@@ -5,19 +5,20 @@ import com.arkivanov.gradle.setupSourceSets
 
 plugins {
     id("kotlin-multiplatform")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("com.arkivanov.gradle.setup")
+    id("io.github.tjokinen.android-bcv-bridge") // See the root build.gradle.kts
 }
 
 setupMultiplatform()
 setupPublication()
 setupBinaryCompatibilityValidator()
 
-android {
-    namespace = "com.arkivanov.essenty.lifecycle.coroutines"
-}
-
 kotlin {
+    android {
+        namespace = "com.arkivanov.essenty.lifecycle.coroutines"
+    }
+
     linuxArm64()
 
     setupSourceSets {

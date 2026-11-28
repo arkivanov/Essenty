@@ -3,17 +3,17 @@ import com.arkivanov.gradle.setupPublication
 
 plugins {
     id("kotlin-multiplatform")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("com.arkivanov.gradle.setup")
 }
 
 setupMultiplatform()
 setupPublication()
 
-android {
-    namespace = "com.arkivanov.essenty.utils.internal"
-}
-
 kotlin {
+    android {
+        namespace = "com.arkivanov.essenty.utils.internal"
+    }
+
     linuxArm64()
 }

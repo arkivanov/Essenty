@@ -1,9 +1,9 @@
 package com.arkivanov.essenty.statekeeper
 
+import kotlinx.serialization.ContextualSerializer
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.SerialKind
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.descriptors.element
 import kotlinx.serialization.encoding.CompositeDecoder
@@ -72,20 +72,7 @@ private class PolymorphicSerializer<T : Any>(
 
             requireNotNull(value)
         }
-
-    private object ContextualSerialDescriptor : SerialDescriptor {
-        override val elementsCount: Int = 0
-        override val kind: SerialKind = SerialKind.CONTEXTUAL
-        override val serialName: String = "Value"
-
-        override fun getElementAnnotations(index: Int): List<Annotation> = elementNotFoundError(index)
-        override fun getElementDescriptor(index: Int): SerialDescriptor = elementNotFoundError(index)
-        override fun getElementIndex(name: String): Int = CompositeDecoder.UNKNOWN_NAME
-        override fun getElementName(index: Int): String = elementNotFoundError(index)
-        override fun isElementOptional(index: Int): Boolean = elementNotFoundError(index)
-
-        private fun elementNotFoundError(index: Int): Nothing {
-            throw IndexOutOfBoundsException("Element at index $index not found")
-        }
-    }
 }
+
+@ExperimentalSerializationApi
+private val ContextualSerialDescriptor: SerialDescriptor = SerialDescriptor("Value", ContextualSerializer(Any::class).descriptor)
