@@ -1,8 +1,6 @@
-package com.arkivanov.essenty.lifecycle.coroutines
+package com.arkivanov.essenty.lifecycle
 
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.essenty.lifecycle.create
-import com.arkivanov.essenty.lifecycle.destroy
+import androidx.lifecycle.LifecycleRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -13,10 +11,15 @@ import kotlin.test.assertTrue
 @Suppress("TestFunctionName")
 class CoroutineScopeWithLifecycleTest {
 
+    private val lifecycleOwner =
+        object : LifecycleRegistryOwner {
+            override val lifecycle: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
+        }
+
+    private val lifecycle by lifecycleOwner::lifecycle
+
     @Test
     fun GIVEN_lifecycle_not_destroyed_WHEN_scope_created_THEN_scope_is_active() {
-        val lifecycle = LifecycleRegistry()
-
         val scope = CoroutineScope(StandardTestDispatcher()).withLifecycle(lifecycle)
 
         assertTrue(scope.isActive)
@@ -24,9 +27,8 @@ class CoroutineScopeWithLifecycleTest {
 
     @Test
     fun GIVEN_lifecycle_destroyed_WHEN_scope_created_THEN_scope_is_not_active() {
-        val lifecycle = LifecycleRegistry()
-        lifecycle.create()
-        lifecycle.destroy()
+        lifecycle.moveToCreated()
+        lifecycle.moveToDestroyed()
 
         val scope = CoroutineScope(StandardTestDispatcher()).withLifecycle(lifecycle)
 
@@ -35,11 +37,10 @@ class CoroutineScopeWithLifecycleTest {
 
     @Test
     fun WHEN_lifecycle_destroyed_THEN_scope_is_not_active() {
-        val lifecycle = LifecycleRegistry()
         val scope = CoroutineScope(StandardTestDispatcher()).withLifecycle(lifecycle)
-        lifecycle.create()
+        lifecycle.moveToCreated()
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
         assertFalse(scope.isActive)
     }

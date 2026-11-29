@@ -1,50 +1,79 @@
 package com.arkivanov.essenty.lifecycle
 
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+
 /**
- * A convenience method for [Lifecycle.subscribe].
+ * Creates a [DefaultLifecycleObserver] with the provided callbacks.
  */
-fun Lifecycle.subscribe(
-    onCreate: (() -> Unit)? = null,
-    onStart: (() -> Unit)? = null,
-    onResume: (() -> Unit)? = null,
-    onPause: (() -> Unit)? = null,
-    onStop: (() -> Unit)? = null,
-    onDestroy: (() -> Unit)? = null
-): Lifecycle.Callbacks =
-    object : Lifecycle.Callbacks {
-        override fun onCreate() {
-            onCreate?.invoke()
+inline fun DefaultLifecycleObserver(
+    crossinline onCreate: () -> Unit = {},
+    crossinline onStart: () -> Unit = {},
+    crossinline onResume: () -> Unit = {},
+    crossinline onPause: () -> Unit = {},
+    crossinline onStop: () -> Unit = {},
+    crossinline onDestroy: () -> Unit = {},
+): DefaultLifecycleObserver =
+    object : DefaultLifecycleObserver {
+        override fun onCreate(owner: LifecycleOwner) {
+            onCreate.invoke()
         }
 
-        override fun onStart() {
-            onStart?.invoke()
+        override fun onStart(owner: LifecycleOwner) {
+            onStart.invoke()
         }
 
-        override fun onResume() {
-            onResume?.invoke()
+        override fun onResume(owner: LifecycleOwner) {
+            onResume.invoke()
         }
 
-        override fun onPause() {
-            onPause?.invoke()
+        override fun onPause(owner: LifecycleOwner) {
+            onPause.invoke()
         }
 
-        override fun onStop() {
-            onStop?.invoke()
+        override fun onStop(owner: LifecycleOwner) {
+            onStop.invoke()
         }
 
-        override fun onDestroy() {
-            onDestroy?.invoke()
+        override fun onDestroy(owner: LifecycleOwner) {
+            onDestroy.invoke()
         }
-    }.also(::subscribe)
+    }
+
+/**
+ * A convenience method for [Lifecycle.addObserver].
+ * The observer is brought to the current state of this [Lifecycle].
+ *
+ * @return the registered [LifecycleObserver], which can later be passed to [removeObserver].
+ */
+inline fun Lifecycle.addObserver(
+    crossinline onCreate: () -> Unit = {},
+    crossinline onStart: () -> Unit = {},
+    crossinline onResume: () -> Unit = {},
+    crossinline onPause: () -> Unit = {},
+    crossinline onStop: () -> Unit = {},
+    crossinline onDestroy: () -> Unit = {},
+): LifecycleObserver =
+    DefaultLifecycleObserver(
+        onCreate = onCreate,
+        onStart = onStart,
+        onResume = onResume,
+        onPause = onPause,
+        onStop = onStop,
+        onDestroy = onDestroy,
+    ).also(this::addObserver)
 
 /**
  * Registers the callback [block] to be called when this [Lifecycle] is created.
+ * Calls the [block] immediately if the current state is at least [State.CREATED].
  */
 inline fun Lifecycle.doOnCreate(crossinline block: () -> Unit) {
-    subscribe(
-        object : Lifecycle.Callbacks {
-            override fun onCreate() {
-                unsubscribe(this)
+    addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onCreate(owner: LifecycleOwner) {
+                removeObserver(this)
                 block()
             }
         }
@@ -53,16 +82,17 @@ inline fun Lifecycle.doOnCreate(crossinline block: () -> Unit) {
 
 /**
  * Registers the callback [block] to be called when this [Lifecycle] is started.
+ * Calls the [block] immediately if the current state is at least [State.STARTED].
  *
  * @param isOneTime if `true` then the callback is automatically unregistered right before
  * the first call, default value is `false`.
  */
 inline fun Lifecycle.doOnStart(isOneTime: Boolean = false, crossinline block: () -> Unit) {
-    subscribe(
-        object : Lifecycle.Callbacks {
-            override fun onStart() {
+    addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
                 if (isOneTime) {
-                    unsubscribe(this)
+                    removeObserver(this)
                 }
 
                 block()
@@ -73,16 +103,17 @@ inline fun Lifecycle.doOnStart(isOneTime: Boolean = false, crossinline block: ()
 
 /**
  * Registers the callback [block] to be called when this [Lifecycle] is resumed.
+ * Calls the [block] immediately if the current state is [State.RESUMED].
  *
  * @param isOneTime if `true` then the callback is automatically unregistered right before
  * the first call, default value is `false`.
  */
 inline fun Lifecycle.doOnResume(isOneTime: Boolean = false, crossinline block: () -> Unit) {
-    subscribe(
-        object : Lifecycle.Callbacks {
-            override fun onResume() {
+    addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
                 if (isOneTime) {
-                    unsubscribe(this)
+                    removeObserver(this)
                 }
 
                 block()
@@ -98,11 +129,11 @@ inline fun Lifecycle.doOnResume(isOneTime: Boolean = false, crossinline block: (
  * the first call, default value is `false`.
  */
 inline fun Lifecycle.doOnPause(isOneTime: Boolean = false, crossinline block: () -> Unit) {
-    subscribe(
-        object : Lifecycle.Callbacks {
-            override fun onPause() {
+    addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onPause(owner: LifecycleOwner) {
                 if (isOneTime) {
-                    unsubscribe(this)
+                    removeObserver(this)
                 }
 
                 block()
@@ -118,11 +149,11 @@ inline fun Lifecycle.doOnPause(isOneTime: Boolean = false, crossinline block: ()
  * the first call, default value is `false`.
  */
 inline fun Lifecycle.doOnStop(isOneTime: Boolean = false, crossinline block: () -> Unit) {
-    subscribe(
-        object : Lifecycle.Callbacks {
-            override fun onStop() {
+    addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
                 if (isOneTime) {
-                    unsubscribe(this)
+                    removeObserver(this)
                 }
 
                 block()
@@ -136,12 +167,12 @@ inline fun Lifecycle.doOnStop(isOneTime: Boolean = false, crossinline block: () 
  * Calls the [block] immediately if the [Lifecycle] is already destroyed.
  */
 inline fun Lifecycle.doOnDestroy(crossinline block: () -> Unit) {
-    if (state == Lifecycle.State.DESTROYED) {
+    if (currentState == Lifecycle.State.DESTROYED) {
         block()
     } else {
-        subscribe(
-            object : Lifecycle.Callbacks {
-                override fun onDestroy() {
+        addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onDestroy(owner: LifecycleOwner) {
                     block()
                 }
             }
@@ -190,3 +221,8 @@ inline fun LifecycleOwner.doOnStop(isOneTime: Boolean = false, crossinline block
 inline fun LifecycleOwner.doOnDestroy(crossinline block: () -> Unit) {
     lifecycle.doOnDestroy(block)
 }
+
+/**
+ * Convenience property for checking whether this [Lifecycle] is destroyed or not.
+ */
+val Lifecycle.isDestroyed: Boolean get() = currentState == Lifecycle.State.DESTROYED

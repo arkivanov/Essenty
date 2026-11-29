@@ -1,5 +1,7 @@
 package com.arkivanov.essenty.lifecycle
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
 import platform.Foundation.NSNotification
 import platform.Foundation.NSNotificationName
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
@@ -21,20 +23,30 @@ import kotlin.test.assertTrue
 class ApplicationLifecycleTest {
 
     private val platform = TestPlatform()
-    private val lifecycle = ApplicationLifecycle(platform = platform)
+
+    private val lifecycleOwner =
+        object : LifecycleRegistryOwner {
+            override val lifecycle: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
+
+            init {
+                lifecycle.attachToApplication(platform)
+            }
+        }
+
+    private val lifecycle by lifecycleOwner::lifecycle
 
     @Test
     fun WHEN_WillEnterForeground_notification_THEN_state_STARTED() {
         postNotification(UIApplicationWillEnterForegroundNotification)
 
-        assertEquals(Lifecycle.State.STARTED, lifecycle.state)
+        assertEquals(Lifecycle.State.STARTED, lifecycle.currentState)
     }
 
     @Test
     fun WHEN_DidBecomeActive_notification_THEN_state_RESUMED() {
         postNotification(UIApplicationDidBecomeActiveNotification)
 
-        assertEquals(Lifecycle.State.RESUMED, lifecycle.state)
+        assertEquals(Lifecycle.State.RESUMED, lifecycle.currentState)
     }
 
     @Test
@@ -43,7 +55,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationWillResignActiveNotification)
 
-        assertEquals(Lifecycle.State.STARTED, lifecycle.state)
+        assertEquals(Lifecycle.State.STARTED, lifecycle.currentState)
     }
 
     @Test
@@ -52,7 +64,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationDidEnterBackgroundNotification)
 
-        assertEquals(Lifecycle.State.CREATED, lifecycle.state)
+        assertEquals(Lifecycle.State.CREATED, lifecycle.currentState)
     }
 
     @Test
@@ -61,7 +73,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationDidEnterBackgroundNotification)
 
-        assertEquals(Lifecycle.State.CREATED, lifecycle.state)
+        assertEquals(Lifecycle.State.CREATED, lifecycle.currentState)
     }
 
     @Test
@@ -70,7 +82,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationWillTerminateNotification)
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
@@ -88,7 +100,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationWillTerminateNotification)
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
@@ -107,7 +119,7 @@ class ApplicationLifecycleTest {
 
         postNotification(UIApplicationWillTerminateNotification)
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
@@ -122,14 +134,14 @@ class ApplicationLifecycleTest {
 
     @Test
     fun GIVEN_state_INITIALIZED_WHEN_destroy_THEN_state_DESTROYED() {
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
     fun GIVEN_state_INITIALIZED_WHEN_destroy_THEN_observers_removed() {
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
         platform.assertNotificationObserversEmpty()
     }
@@ -138,16 +150,16 @@ class ApplicationLifecycleTest {
     fun GIVEN_state_RESUMED_WHEN_destroy_THEN_state_DESTROYED() {
         postNotification(UIApplicationDidBecomeActiveNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
     fun GIVEN_state_RESUMED_WHEN_destroy_THEN_observers_removed() {
         postNotification(UIApplicationDidBecomeActiveNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
         platform.assertNotificationObserversEmpty()
     }
@@ -156,16 +168,16 @@ class ApplicationLifecycleTest {
     fun GIVEN_state_STATED_WHEN_destroy_THEN_state_DESTROYED() {
         postNotification(UIApplicationWillEnterForegroundNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
     fun GIVEN_state_STATED_WHEN_destroy_THEN_observers_removed() {
         postNotification(UIApplicationWillEnterForegroundNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
         platform.assertNotificationObserversEmpty()
     }
@@ -175,9 +187,9 @@ class ApplicationLifecycleTest {
         postNotification(UIApplicationWillEnterForegroundNotification)
         postNotification(UIApplicationDidEnterBackgroundNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
-        assertEquals(Lifecycle.State.DESTROYED, lifecycle.state)
+        assertEquals(Lifecycle.State.DESTROYED, lifecycle.currentState)
     }
 
     @Test
@@ -185,7 +197,7 @@ class ApplicationLifecycleTest {
         postNotification(UIApplicationWillEnterForegroundNotification)
         postNotification(UIApplicationDidEnterBackgroundNotification)
 
-        lifecycle.destroy()
+        lifecycle.moveToDestroyed()
 
         platform.assertNotificationObserversEmpty()
     }
@@ -196,7 +208,7 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.RESUMED, lifecycle.state)
+        assertEquals(Lifecycle.State.RESUMED, lifecycle.currentState)
     }
 
     @Test
@@ -205,7 +217,7 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.STARTED, lifecycle.state)
+        assertEquals(Lifecycle.State.STARTED, lifecycle.currentState)
     }
 
     @Test
@@ -214,7 +226,7 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.CREATED, lifecycle.state)
+        assertEquals(Lifecycle.State.CREATED, lifecycle.currentState)
     }
 
     @Test
@@ -225,7 +237,7 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.CREATED, lifecycle.state)
+        assertEquals(Lifecycle.State.CREATED, lifecycle.currentState)
     }
 
     @Test
@@ -236,7 +248,7 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.CREATED, lifecycle.state)
+        assertEquals(Lifecycle.State.CREATED, lifecycle.currentState)
     }
 
     @Test
@@ -246,14 +258,14 @@ class ApplicationLifecycleTest {
 
         platform.processMainQueue()
 
-        assertEquals(Lifecycle.State.RESUMED, lifecycle.state)
+        assertEquals(Lifecycle.State.RESUMED, lifecycle.currentState)
     }
 
     private fun postNotification(name: NSNotificationName) {
         platform.postNotification(name = name)
     }
 
-    private class TestPlatform : ApplicationLifecycle.Platform {
+    private class TestPlatform : ApplicationLifecyclePlatform {
         private val notificationObservers = HashMap<NSObjectProtocol, Pair<NSNotificationName, (NSNotification?) -> Unit>>()
         private val mainQueue = ArrayList<() -> Unit>()
         override var applicationState: UIApplicationState = UIApplicationStateActive

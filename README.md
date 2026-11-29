@@ -21,7 +21,7 @@ Supported targets:
 
 ## Lifecycle
 
-When writing Kotlin Multiplatform (common) code we often need to handle lifecycle events of a screen. For example, to stop background operations when the screen is destroyed, or to reload some data when the screen is activated. Essenty provides the `Lifecycle` API to help with lifecycle handling in the common code. It is very similar to [Android Activity lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle).
+Extensions for [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle).
 
 ### Setup
 
@@ -37,27 +37,25 @@ Kotlin:
 implementation("com.arkivanov.essenty:lifecycle:<essenty_version>")
 ```
 
-### Lifecycle state transitions
-
-<img src="docs/media/LifecycleStates.png" width="512">
-
 ### Content
 
-The main [Lifecycle](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/Lifecycle.kt) interface provides ability to observe the lifecycle state changes. There are also handy [extension functions](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleExt.kt) for convenience.
+[LifecycleRegistryOwner](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleRegistryOwner.kt) interface: a simple holder interface for [LifecyleRegistry](https://developer.android.com/reference/androidx/lifecycle/LifecycleRegistry).
 
-The [LifecycleRegistry](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleRegistry.kt) interface extends both the `Lifecycle` and the `Lifecycle.Callbacks` at the same time. It can be used to manually control the lifecycle, for example in tests. You can also find some useful [extension functions](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleRegistryExt.kt).
+#### Extensions
 
-The [LifecycleOwner](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleOwner.kt) just holds the `Lifecyle`. It may be implemented by an arbitrary class, to provide convenient API.
-
-#### Android extensions
-
-From Android, the `Lifecycle` can be obtained by using special functions, can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/androidMain/kotlin/com/arkivanov/essenty/lifecycle/AndroidExt.kt).
+There are handy extensions [for observing Lifecycle events](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleExt.kt) and [controlling a LifecycleRegistry](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleRegistryExt.kt).
 
 #### iOS and tvOS extensions
 
-There is [ApplicationLifecycle](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/itvosMain/kotlin/com/arkivanov/essenty/lifecycle/ApplicationLifecycle.kt) available for `ios` and `tvos` targets. It follows the `UIApplication` lifecycle notifications.
+There is the [attachToApplication(LifecyleRegistry)](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/itvosMain/kotlin/com/arkivanov/essenty/lifecycle/LifecycleRegistryUtils.kt) function available for `ios` and `tvos` targets. It subscribes the provided `LifecycleRegistry` to `UIApplication` lifecycle notifications.
 
 > ⚠️  Since this implementation subscribes to `UIApplication` global lifecycle events, the instance and all its registered callbacks (and whatever they capture) will stay in memory until the application is destroyed or until `ApplicationLifecycle#destroy` method is called. It's ok to use it in a global scope like `UIApplicationDelegate`, but it may cause memory leaks when used in a narrower scope like `UIViewController` if it gets destroyed earlier. Use the `destroy` method to destroy the lifecycle manually and prevent memory leaks.
+
+#### Coroutines extensions
+
+There are some useful `Lifecycle` extensions for Coroutines.
+
+- Automatic management of `CoroutineScope` by `Lifecycle`, can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/coroutines/CoroutineScopeWithLifecycle.kt)
 
 #### Reaktive extensions
 
@@ -65,46 +63,12 @@ There are some useful `Lifecycle` extensions for Reaktive.
 
 - Automatic management of `Disposable` and `DisposableScope` by `Lifecycle`, can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle-reaktive/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/reaktive/DisposableWithLifecycle.kt).
 
-#### Coroutines extensions
-
-There are some useful `Lifecycle` extensions for Coroutines.
-
-- Automatic management of `CoroutineScope` by `Lifecycle`, can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle-coroutines/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/coroutines/CoroutineScopeWithLifecycle.kt)
-- `Flow.withLifecycle(Lifecycle): Flow` - can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle-coroutines/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/coroutines/FlowWithLifecycle.kt).
-- `Lifecycle.repeatOnLifecycle(block)` - can be found [here](https://github.com/arkivanov/Essenty/blob/master/lifecycle-coroutines/src/commonMain/kotlin/com/arkivanov/essenty/lifecycle/coroutines/RepeatOnLifecycle.kt).
-
 ### Usage example
 
 #### Observing the Lifecyle
 
-The lifecycle can be observed using its `subscribe`/`unsubscribe` methods:
-
 ```kotlin
-import com.arkivanov.essenty.lifecycle.Lifecycle
-
-class SomeLogic(lifecycle: Lifecycle) {
-    init {
-        lifecycle.subscribe(
-            object : Lifecycle.Callbacks {
-                override fun onCreate() {
-                    // Handle lifecycle created
-                }
-
-                // onStart, onResume, onPause, onStop are also available
-
-                override fun onDestroy() {
-                    // Handle lifecycle destroyed
-                }
-            }
-        )
-    }
-}
-```
-
-Or using the extension functions:
-
-```kotlin
-import com.arkivanov.essenty.lifecycle.Lifecycle
+import androidx.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.arkivanov.essenty.lifecycle.subscribe
@@ -130,22 +94,19 @@ class SomeLogic(lifecycle: Lifecycle) {
 }
 ```
 
-#### Using the LifecycleRegistry manually
-
-A default implementation of the `LifecycleRegisty` interface can be instantiated using the corresponding builder function:
+#### Controlling the LifecycleRegistry
 
 ```kotlin
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.essenty.lifecycle.resume
-import com.arkivanov.essenty.lifecycle.destroy
+import androidx.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.moveToResumed
+import com.arkivanov.essenty.lifecycle.moveToDestroyed
 
-val lifecycleRegistry = LifecycleRegistry()
-val someLogic = SomeLogic(lifecycleRegistry)
+fun lifecycleRegistryExample(lifecycleRegistry: LifecycleRegistry) {
+    lifecycleRegistry.moveToResumed()
 
-lifecycleRegistry.resume()
-
-// At some point later
-lifecycleRegistry.destroy()
+    // At some point later
+    lifecycleRegistry.moveToDestroyed()
+}
 ```
 
 ## StateKeeper

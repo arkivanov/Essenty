@@ -1,7 +1,7 @@
 package com.arkivanov.essenty.lifecycle
 
-import com.arkivanov.essenty.lifecycle.Lifecycle.Callbacks
-import com.arkivanov.essenty.lifecycle.Lifecycle.State
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -12,11 +12,26 @@ class LifecycleExtTest {
     private val events = ArrayList<String>()
 
     @Test
-    fun WHEN_doOnCreate_THEN_not_called() {
-        State.entries.forEach { state ->
-            owner.state = state
-            owner.doOnCreate(callback())
-        }
+    fun GIVEN_initialized_WHEN_doOnCreate_THEN_not_called() {
+        owner.doOnCreate(callback())
+
+        assertNoEvents()
+    }
+
+    @Test
+    fun GIVEN_created_WHEN_doOnCreate_THEN_called() {
+        owner.lifecycle.moveToCreated()
+
+        owner.doOnCreate(callback())
+
+        assertOneEvent()
+    }
+
+    @Test
+    fun GIVEN_destroyed_WHEN_doOnCreate_THEN_not_called() {
+        owner.lifecycle.moveToDestroyed()
+
+        owner.doOnCreate(callback())
 
         assertNoEvents()
     }
@@ -24,26 +39,35 @@ class LifecycleExtTest {
     @Test
     fun WHEN_doOnCreate_and_onCreate_called_THEN_called() {
         owner.doOnCreate(callback())
-        owner.call(Callbacks::onCreate)
+        owner.lifecycle.moveToCreated()
 
         assertOneEvent()
     }
 
     @Test
-    fun WHEN_doOnStart_THEN_not_called() {
-        State.entries.forEach { state ->
-            owner.state = state
-            owner.doOnStart(block = callback())
-        }
+    fun GIVEN_created_WHEN_doOnStart_THEN_not_called() {
+        owner.lifecycle.moveToCreated()
+
+        owner.doOnStart(block = callback())
 
         assertNoEvents()
     }
 
     @Test
+    fun GIVEN_started_WHEN_doOnStart_THEN_called() {
+        owner.lifecycle.moveToStarted()
+
+        owner.doOnStart(block = callback())
+
+        assertOneEvent()
+    }
+
+    @Test
     fun WHEN_doOnStart_and_onStart_called_multiple_times_THEN_called_multiple_times() {
         owner.doOnStart(block = callback())
-        owner.call(Callbacks::onStart)
-        owner.call(Callbacks::onStart)
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
+        owner.lifecycle.moveToStarted()
 
         assertEquals(2, events.size)
     }
@@ -51,27 +75,37 @@ class LifecycleExtTest {
     @Test
     fun WHEN_doOnStart_isOneTime_true_and_onStart_called_multiple_times_THEN_called_once() {
         owner.doOnStart(isOneTime = true, block = callback())
-        owner.call(Callbacks::onStart)
-        owner.call(Callbacks::onStart)
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
+        owner.lifecycle.moveToStarted()
 
         assertOneEvent()
     }
 
     @Test
-    fun WHEN_doOnResume_THEN_not_called() {
-        State.entries.forEach { state ->
-            owner.state = state
-            owner.doOnResume(block = callback())
-        }
+    fun GIVEN_started_WHEN_doOnResume_THEN_not_called() {
+        owner.lifecycle.moveToStarted()
+
+        owner.doOnResume(block = callback())
 
         assertNoEvents()
     }
 
     @Test
+    fun GIVEN_resumed_WHEN_doOnResume_THEN_called() {
+        owner.lifecycle.moveToResumed()
+
+        owner.doOnResume(block = callback())
+
+        assertOneEvent()
+    }
+
+    @Test
     fun WHEN_doOnResume_and_onResume_called_multiple_times_THEN_called_multiple_times() {
         owner.doOnResume(block = callback())
-        owner.call(Callbacks::onResume)
-        owner.call(Callbacks::onResume)
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToResumed()
 
         assertEquals(2, events.size)
     }
@@ -79,27 +113,20 @@ class LifecycleExtTest {
     @Test
     fun WHEN_doOnResume_isOneTime_true_and_onResume_called_multiple_times_THEN_called_once() {
         owner.doOnResume(isOneTime = true, block = callback())
-        owner.call(Callbacks::onResume)
-        owner.call(Callbacks::onResume)
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToResumed()
 
         assertOneEvent()
     }
 
     @Test
-    fun WHEN_doOnPause_THEN_not_called() {
-        State.entries.forEach { state ->
-            owner.state = state
-            owner.doOnPause(block = callback())
-        }
-
-        assertNoEvents()
-    }
-
-    @Test
     fun WHEN_doOnPause_and_onPause_called_multiple_times_THEN_called_multiple_times() {
         owner.doOnPause(block = callback())
-        owner.call(Callbacks::onPause)
-        owner.call(Callbacks::onPause)
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
 
         assertEquals(2, events.size)
     }
@@ -107,27 +134,21 @@ class LifecycleExtTest {
     @Test
     fun WHEN_doOnPause_isOneTime_true_and_onPause_called_multiple_times_THEN_called_once() {
         owner.doOnPause(isOneTime = true, block = callback())
-        owner.call(Callbacks::onPause)
-        owner.call(Callbacks::onPause)
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToResumed()
+        owner.lifecycle.moveToStarted()
 
         assertOneEvent()
     }
 
     @Test
-    fun WHEN_doOnStop_THEN_not_called() {
-        State.entries.forEach { state ->
-            owner.state = state
-            owner.doOnStop(block = callback())
-        }
-
-        assertNoEvents()
-    }
-
-    @Test
     fun WHEN_doOnStop_and_onStop_called_multiple_times_THEN_called_multiple_times() {
         owner.doOnStop(block = callback())
-        owner.call(Callbacks::onStop)
-        owner.call(Callbacks::onStop)
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
 
         assertEquals(2, events.size)
     }
@@ -135,41 +156,25 @@ class LifecycleExtTest {
     @Test
     fun WHEN_doOnStop_isOneTime_true_and_onStop_called_multiple_times_THEN_called_once() {
         owner.doOnStop(isOneTime = true, block = callback())
-        owner.call(Callbacks::onStop)
-        owner.call(Callbacks::onStop)
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
+        owner.lifecycle.moveToStarted()
+        owner.lifecycle.moveToCreated()
 
         assertOneEvent()
     }
 
     @Test
-    fun GIVEN_state_INITIALIZED_WHEN_doOnDestroy_THEN_not_called() {
+    fun WHEN_doOnDestroy_and_onDestroy_called_THEN_called() {
         owner.doOnDestroy(callback())
-
-        assertNoEvents()
-    }
-
-    @Test
-    fun GIVEN_state_CREATED_WHEN_doOnDestroy_THEN_not_called() {
-        owner.state = State.CREATED
-
-        owner.doOnDestroy(callback())
-
-        assertNoEvents()
-    }
-
-    @Test
-    fun GIVEN_state_CREATED_WHEN_doOnDestroy_and_onDestroy_called_THEN_called() {
-        owner.state = State.CREATED
-
-        owner.doOnDestroy(callback())
-        owner.call(Callbacks::onDestroy)
+        owner.lifecycle.moveToDestroyed()
 
         assertOneEvent()
     }
 
     @Test
     fun GIVEN_state_DESTROYED_WHEN_doOnDestroy_THEN_called() {
-        owner.state = State.DESTROYED
+        owner.lifecycle.moveToDestroyed()
 
         owner.doOnDestroy(callback())
 
@@ -188,25 +193,6 @@ class LifecycleExtTest {
         { events += name }
 
     private class TestLifecycleOwner : LifecycleOwner {
-        override val lifecycle: TestLifecycle = TestLifecycle()
-
-        var state: State by lifecycle::state
-
-        fun call(call: (Callbacks) -> Unit) {
-            lifecycle.callbacks.forEach(call)
-        }
-    }
-
-    private class TestLifecycle : Lifecycle {
-        override var state: State = State.INITIALIZED
-        var callbacks: MutableSet<Callbacks> = HashSet()
-
-        override fun subscribe(callbacks: Callbacks) {
-            this.callbacks += callbacks
-        }
-
-        override fun unsubscribe(callbacks: Callbacks) {
-            this.callbacks -= callbacks
-        }
+        override val lifecycle: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
     }
 }

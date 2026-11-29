@@ -24,7 +24,6 @@ kotlin {
     linuxArm64()
 
     setupSourceSets {
-        val android by bundle()
         val itvos by bundle()
 
         (iosSet + tvosSet) dependsOn itvos
@@ -32,11 +31,13 @@ kotlin {
 
         common.main.dependencies {
             implementation(project(":utils-internal"))
+            api(deps.androidx.lifecycle.lifecycleCommon)
+            api(deps.androidx.lifecycle.lifecycleRuntime)
+            api(deps.kotlinx.coroutinesCore)
         }
 
-        android.main.dependencies {
-            implementation(deps.androidx.lifecycle.lifecycleCommonJava8)
-            implementation(deps.androidx.lifecycle.lifecycleRuntime)
+        common.test.dependencies {
+            implementation(deps.kotlinx.coroutinesTest)
         }
     }
 }
