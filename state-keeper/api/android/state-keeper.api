@@ -71,6 +71,10 @@ public final class com/arkivanov/essenty/statekeeper/StateKeeperDispatcherKt {
 	public static synthetic fun StateKeeperDispatcher$default (Lcom/arkivanov/essenty/statekeeper/SerializableContainer;ILjava/lang/Object;)Lcom/arkivanov/essenty/statekeeper/StateKeeperDispatcher;
 }
 
+public abstract interface class com/arkivanov/essenty/statekeeper/StateKeeperDispatcherOwner : com/arkivanov/essenty/statekeeper/StateKeeperOwner {
+	public abstract fun getStateKeeper ()Lcom/arkivanov/essenty/statekeeper/StateKeeperDispatcher;
+}
+
 public final class com/arkivanov/essenty/statekeeper/StateKeeperExtKt {
 	public static final fun saveable (Lcom/arkivanov/essenty/statekeeper/StateKeeper;Lkotlinx/serialization/KSerializer;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Lkotlin/properties/PropertyDelegateProvider;
 	public static final fun saveable (Lcom/arkivanov/essenty/statekeeper/StateKeeper;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/properties/PropertyDelegateProvider;
