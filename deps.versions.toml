@@ -8,6 +8,7 @@ detektGradlePlugin = "1.23.8"
 junit = "4.13.2"
 androidGradle = "9.1.1"
 androidxLifecycle = "2.11.1"
+androidxNavigationEvent = "1.2.0-alpha04"
 androidxSavedstate = "1.5.0"
 jetbrainsKotlinxSerialization = "1.11.0"
 robolectric = "4.18.1"
@@ -31,6 +32,7 @@ junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-lifecycle-lifecycleCommonJava8 = { group = "androidx.lifecycle", name = "lifecycle-common-java8", version.ref = "androidxLifecycle" }
 androidx-lifecycle-lifecycleCommon = { group = "androidx.lifecycle", name = "lifecycle-common", version.ref = "androidxLifecycle" }
 androidx-lifecycle-lifecycleRuntime = { group = "androidx.lifecycle", name = "lifecycle-runtime", version.ref = "androidxLifecycle" }
+androidx-navigationEvent-navigationEvent = { group = "androidx.navigationevent", name = "navigationevent", version.ref = "androidxNavigationEvent" }
 androidx-savedstate-savedstateKtx = { group = "androidx.savedstate", name = "savedstate", version.ref = "androidxSavedstate" }
 
 jetbrains-kotlin-serializationGradlePlug = { group = "org.jetbrains.kotlin", name = "kotlin-serialization", version.ref = "kotlin" }
