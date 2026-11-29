@@ -1,0 +1,51 @@
+public final class com/arkivanov/essenty/navigationevent/NavigationEventDispatcherExtKt {
+	public static final fun NavigationEventHandler (Landroidx/navigationevent/NavigationEventInfo;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/navigationevent/NavigationEventHandler;
+	public static final fun NavigationEventHandler (ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/navigationevent/NavigationEventHandler;
+	public static synthetic fun NavigationEventHandler$default (Landroidx/navigationevent/NavigationEventInfo;ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/navigationevent/NavigationEventHandler;
+	public static synthetic fun NavigationEventHandler$default (ZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/navigationevent/NavigationEventHandler;
+	public static final fun addDirectInput (Landroidx/navigationevent/NavigationEventDispatcher;)Landroidx/navigationevent/DirectNavigationEventInput;
+	public static final fun addHandler-gCJjDt8 (Landroidx/navigationevent/NavigationEventDispatcher;ZZILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/navigationevent/NavigationEventHandler;
+	public static synthetic fun addHandler-gCJjDt8$default (Landroidx/navigationevent/NavigationEventDispatcher;ZZILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/navigationevent/NavigationEventHandler;
+	public static final fun addOnHasEnabledHandlersChangedInput (Landroidx/navigationevent/NavigationEventDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Landroidx/navigationevent/NavigationEventInput;
+	public static synthetic fun addOnHasEnabledHandlersChangedInput$default (Landroidx/navigationevent/NavigationEventDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/navigationevent/NavigationEventInput;
+}
+
+public final class com/arkivanov/essenty/navigationevent/NavigationEventPriority {
+	public static final field Companion Lcom/arkivanov/essenty/navigationevent/NavigationEventPriority$Companion;
+	public static final synthetic fun box-impl (I)Lcom/arkivanov/essenty/navigationevent/NavigationEventPriority;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class com/arkivanov/essenty/navigationevent/NavigationEventPriority$Companion {
+	public final fun getDefault-57GYKVg ()I
+	public final fun getOverlay-57GYKVg ()I
+}
+
+public final class com/arkivanov/essenty/navigationevent/SwipeEdge {
+	public static final field Companion Lcom/arkivanov/essenty/navigationevent/SwipeEdge$Companion;
+	public static final synthetic fun box-impl (I)Lcom/arkivanov/essenty/navigationevent/SwipeEdge;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class com/arkivanov/essenty/navigationevent/SwipeEdge$Companion {
+	public final fun getLeft-k75D_08 ()I
+	public final fun getNone-k75D_08 ()I
+	public final fun getRight-k75D_08 ()I
+}
+
