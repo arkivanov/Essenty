@@ -28,22 +28,21 @@ kotlin {
         val java by bundle()
         val nonJava by bundle()
         val android by bundle()
-        val macosArm64 by bundle()
+        val nonAndroid by bundle()
 
         java dependsOn common
         javaSet dependsOn java
         nonJava dependsOn common
         (allSet - javaSet) dependsOn nonJava
+        nonAndroid dependsOn common
+        (allSet - android) dependsOn nonAndroid
 
         common.main.dependencies {
             implementation(project(":utils-internal"))
             api(deps.jetbrains.kotlinx.kotlinxSerializationCore)
+            implementation(deps.androidx.lifecycle.lifecycleRuntime)
             implementation(deps.androidx.savedstate.savedstateKtx)
             implementation(deps.jetbrains.kotlinx.kotlinxSerializationJson)
-        }
-
-        android.main.dependencies {
-            implementation(deps.androidx.lifecycle.lifecycleRuntime)
         }
 
         android.test.dependencies {

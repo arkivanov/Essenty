@@ -1,10 +1,56 @@
 package com.arkivanov.essenty.statekeeper
 
-import android.os.Bundle
+import androidx.savedstate.SavedStateReader
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.SavedStateWriter
+import androidx.savedstate.read
+import androidx.savedstate.savedState
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationStrategy
 
-private const val KEY_STATE = "STATE_KEEPER_STATE"
+/**
+ * Inserts the provided `kotlinx-serialization` [Serializable][kotlinx.serialization.Serializable] value
+ * into this [SavedStateWriter], replacing any existing value for the given [key].
+ *
+ * Unlike [encodeToSavedState][androidx.savedstate.serialization.encodeToSavedState],
+ * this function doesn't immediately encode the provided [value] on Android. The value is
+ * placed in the `Bundle` as a lazy `Parcelable` and only encoded on demand.
+ *
+ * On all other platforms, the value is encoded immediately because the [SavedState][androidx.savedstate.SavedState] API
+ * doesn't support laziness.
+ */
+expect fun <T : Any> SavedStateWriter.putSerializable(key: String, value: T?, strategy: SerializationStrategy<T>)
+
+/**
+ * Returns a `kotlinx-serialization` [Serializable][kotlinx.serialization.Serializable] associated with
+ * the given [key], or `null` if no mapping exists for the given [key] or `null` is explicitly
+ * associated with the [key].
+ */
+expect fun <T : Any> SavedStateReader.getSerializableOrNull(key: String, strategy: DeserializationStrategy<T>): T?
+
+/**
+ * Inserts the provided [SerializableContainer] into this [SavedStateWriter],
+ * replacing any existing value for the given [key].
+ *
+ * Unlike [encodeToSavedState][androidx.savedstate.serialization.encodeToSavedState],
+ * this function doesn't immediately encode the provided [SerializableContainer] on Android.
+ * The value is placed in the `Bundle` as a lazy `Parcelable` and only encoded on demand.
+ *
+ * On all other platforms, the value is encoded immediately because the [SavedState][androidx.savedstate.SavedState] API
+ * doesn't support laziness.
+ */
+fun SavedStateWriter.putSerializableContainer(key: String, value: SerializableContainer?) {
+    putSerializable(key = key, value = value, strategy = SerializableContainer.serializer())
+}
+
+/**
+ * Returns a [SerializableContainer] associated with the given [key],
+ * or `null` if no mapping exists for the given [key] or `null`
+ * is explicitly associated with the [key].
+ */
+fun SavedStateReader.getSerializableContainerNull(key: String): SerializableContainer? =
+    getSerializableOrNull(key = key, strategy = SerializableContainer.serializer())
 
 /**
  * Creates a new instance of [StateKeeper] and attaches it to the provided AndroidX [SavedStateRegistry].
@@ -47,12 +93,12 @@ fun StateKeeper(
         StateKeeperDispatcher(
             savedState = savedStateRegistry
                 .consumeRestoredStateForKey(key = key)
-                ?.getSerializableContainer(key = KEY_STATE)
+                ?.read { getSerializableContainerNull(key = KEY_STATE) }
                 ?.takeUnless { discardSavedState },
         )
 
     savedStateRegistry.registerSavedStateProvider(key = key) {
-        Bundle().apply {
+        savedState {
             if (isSavingAllowed()) {
                 putSerializableContainer(key = KEY_STATE, value = dispatcher.save())
             }
@@ -100,3 +146,5 @@ fun SavedStateRegistryOwner.stateKeeper(
         discardSavedState = discardSavedState,
         isSavingAllowed = isSavingAllowed
     )
+
+private const val KEY_STATE = "STATE_KEEPER_STATE"
