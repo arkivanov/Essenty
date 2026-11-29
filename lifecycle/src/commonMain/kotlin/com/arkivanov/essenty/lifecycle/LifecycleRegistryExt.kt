@@ -1,69 +1,44 @@
 package com.arkivanov.essenty.lifecycle
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
+
 /**
- * Drives the state of the [Lifecycle] forward to [Lifecycle.State.CREATED].
- * Does nothing if the state is already [Lifecycle.State.CREATED] or greater, or [Lifecycle.State.DESTROYED].
+ * Moves this [LifecycleRegistry] to the provided [state].
+ *
+ * Equivalent to `currentState = state`, but moves to [State.CREATED] first
+ * if the current state is [State.INITIALIZED] and the target [state] is [State.DESTROYED].
  */
-fun LifecycleRegistry.create() {
-    if (state == Lifecycle.State.INITIALIZED) {
-        onCreate()
+fun LifecycleRegistry.moveTo(state: Lifecycle.State): LifecycleRegistry {
+    if ((state == Lifecycle.State.DESTROYED) && (currentState == Lifecycle.State.INITIALIZED)) {
+        currentState = Lifecycle.State.CREATED
     }
+
+    currentState = state
+
+    return this
 }
 
 /**
- * Drives the state of the [Lifecycle] forward  to [Lifecycle.State.STARTED].
- * Does nothing if the state is already [Lifecycle.State.STARTED] or greater, or [Lifecycle.State.DESTROYED].
+ * A shortcut for `moveTo(Lifecycle.State.CREATED)`.
  */
-fun LifecycleRegistry.start() {
-    create()
-
-    if (state == Lifecycle.State.CREATED) {
-        onStart()
-    }
-}
+fun LifecycleRegistry.moveToCreated(): LifecycleRegistry =
+    moveTo(Lifecycle.State.CREATED)
 
 /**
- * Drives the state of the [Lifecycle] forward  to [Lifecycle.State.RESUMED].
- * Does nothing if the state is already [Lifecycle.State.RESUMED] or greater, or [Lifecycle.State.DESTROYED].
+ * A shortcut for `moveTo(Lifecycle.State.STARTED)`.
  */
-fun LifecycleRegistry.resume() {
-    start()
-
-    if (state == Lifecycle.State.STARTED) {
-        onResume()
-    }
-}
+fun LifecycleRegistry.moveToStarted(): LifecycleRegistry =
+    moveTo(Lifecycle.State.STARTED)
 
 /**
- * Drives the state of the [Lifecycle] backward to [Lifecycle.State.STARTED].
- * Does nothing if the state is already [Lifecycle.State.STARTED] or lower.
+ * A shortcut for `moveTo(Lifecycle.State.RESUMED)`.
  */
-fun LifecycleRegistry.pause() {
-    if (state == Lifecycle.State.RESUMED) {
-        onPause()
-    }
-}
+fun LifecycleRegistry.moveToResumed(): LifecycleRegistry =
+    moveTo(Lifecycle.State.RESUMED)
 
 /**
- * Drives the state of the [Lifecycle] backward to [Lifecycle.State.CREATED].
- * Does nothing if the state is already [Lifecycle.State.CREATED] or lower.
+ * A shortcut for `moveTo(Lifecycle.State.DESTROYED)`.
  */
-fun LifecycleRegistry.stop() {
-    pause()
-
-    if (state == Lifecycle.State.STARTED) {
-        onStop()
-    }
-}
-
-/**
- * Drives the state of the [Lifecycle] backward to [Lifecycle.State.DESTROYED].
- * Does nothing if the state is already [Lifecycle.State.DESTROYED].
- */
-fun LifecycleRegistry.destroy() {
-    stop()
-
-    if (state == Lifecycle.State.CREATED) {
-        onDestroy()
-    }
-}
+fun LifecycleRegistry.moveToDestroyed(): LifecycleRegistry =
+    moveTo(Lifecycle.State.DESTROYED)

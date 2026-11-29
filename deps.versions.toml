@@ -1,6 +1,6 @@
 [versions]
 
-essenty = "2.7.1"
+essenty = "3.0.0-local"
 kotlin = "2.3.21"
 kotlinxBinaryCompatibilityValidator = "0.18.2"
 kotlinxCoroutines = "1.11.0"
@@ -29,6 +29,7 @@ android-gradle = { group = "com.android.tools.build", name = "gradle", version.r
 junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 androidx-lifecycle-lifecycleCommonJava8 = { group = "androidx.lifecycle", name = "lifecycle-common-java8", version.ref = "androidxLifecycle" }
+androidx-lifecycle-lifecycleCommon = { group = "androidx.lifecycle", name = "lifecycle-common", version.ref = "androidxLifecycle" }
 androidx-lifecycle-lifecycleRuntime = { group = "androidx.lifecycle", name = "lifecycle-runtime", version.ref = "androidxLifecycle" }
 androidx-savedstate-savedstateKtx = { group = "androidx.savedstate", name = "savedstate", version.ref = "androidxSavedstate" }
 

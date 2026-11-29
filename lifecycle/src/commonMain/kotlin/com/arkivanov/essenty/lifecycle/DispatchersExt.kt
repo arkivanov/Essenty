@@ -1,4 +1,4 @@
-package com.arkivanov.essenty.lifecycle.coroutines
+package com.arkivanov.essenty.lifecycle
 
 import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlin.concurrent.Volatile

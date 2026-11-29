@@ -1,90 +1,52 @@
-public abstract interface class com/arkivanov/essenty/lifecycle/Lifecycle {
-	public abstract fun getState ()Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public abstract fun subscribe (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public abstract fun unsubscribe (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-}
-
-public abstract interface class com/arkivanov/essenty/lifecycle/Lifecycle$Callbacks {
-	public fun onCreate ()V
-	public fun onDestroy ()V
-	public fun onPause ()V
-	public fun onResume ()V
-	public fun onStart ()V
-	public fun onStop ()V
-}
-
-public final class com/arkivanov/essenty/lifecycle/Lifecycle$Callbacks$DefaultImpls {
-	public static fun onCreate (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public static fun onDestroy (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public static fun onPause (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public static fun onResume (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public static fun onStart (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-	public static fun onStop (Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;)V
-}
-
-public final class com/arkivanov/essenty/lifecycle/Lifecycle$State : java/lang/Enum {
-	public static final field CREATED Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static final field DESTROYED Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static final field INITIALIZED Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static final field RESUMED Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static final field STARTED Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
-	public static fun values ()[Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;
+public final class com/arkivanov/essenty/lifecycle/CoroutineScopeWithLifecycleKt {
+	public static final fun coroutineScope (Landroidx/lifecycle/LifecycleOwner;Lkotlin/coroutines/CoroutineContext;)Lkotlinx/coroutines/CoroutineScope;
+	public static synthetic fun coroutineScope$default (Landroidx/lifecycle/LifecycleOwner;Lkotlin/coroutines/CoroutineContext;ILjava/lang/Object;)Lkotlinx/coroutines/CoroutineScope;
+	public static final fun withLifecycle (Lkotlinx/coroutines/CoroutineScope;Landroidx/lifecycle/Lifecycle;)Lkotlinx/coroutines/CoroutineScope;
 }
 
 public final class com/arkivanov/essenty/lifecycle/LifecycleExtKt {
-	public static final fun doOnCreate (Lcom/arkivanov/essenty/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;)V
-	public static final fun doOnCreate (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;Lkotlin/jvm/functions/Function0;)V
-	public static final fun doOnDestroy (Lcom/arkivanov/essenty/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;)V
-	public static final fun doOnDestroy (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;Lkotlin/jvm/functions/Function0;)V
-	public static final fun doOnPause (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
-	public static final fun doOnPause (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
-	public static synthetic fun doOnPause$default (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun doOnPause$default (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun doOnResume (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
-	public static final fun doOnResume (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
-	public static synthetic fun doOnResume$default (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun doOnResume$default (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun doOnStart (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
-	public static final fun doOnStart (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
-	public static synthetic fun doOnStart$default (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun doOnStart$default (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun doOnStop (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
-	public static final fun doOnStop (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
-	public static synthetic fun doOnStop$default (Lcom/arkivanov/essenty/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun doOnStop$default (Lcom/arkivanov/essenty/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun subscribe (Lcom/arkivanov/essenty/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;
-	public static synthetic fun subscribe$default (Lcom/arkivanov/essenty/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/arkivanov/essenty/lifecycle/Lifecycle$Callbacks;
-}
-
-public abstract interface class com/arkivanov/essenty/lifecycle/LifecycleOwner {
-	public abstract fun getLifecycle ()Lcom/arkivanov/essenty/lifecycle/Lifecycle;
-}
-
-public abstract interface class com/arkivanov/essenty/lifecycle/LifecycleRegistry : com/arkivanov/essenty/lifecycle/Lifecycle, com/arkivanov/essenty/lifecycle/Lifecycle$Callbacks {
-}
-
-public final class com/arkivanov/essenty/lifecycle/LifecycleRegistry$DefaultImpls {
-	public static fun onCreate (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static fun onDestroy (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static fun onPause (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static fun onResume (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static fun onStart (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static fun onStop (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
+	public static final fun DefaultLifecycleObserver (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/lifecycle/DefaultLifecycleObserver;
+	public static synthetic fun DefaultLifecycleObserver$default (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/lifecycle/DefaultLifecycleObserver;
+	public static final fun addObserver (Landroidx/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/lifecycle/LifecycleObserver;
+	public static synthetic fun addObserver$default (Landroidx/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/lifecycle/LifecycleObserver;
+	public static final fun doOnCreate (Landroidx/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;)V
+	public static final fun doOnCreate (Landroidx/lifecycle/LifecycleOwner;Lkotlin/jvm/functions/Function0;)V
+	public static final fun doOnDestroy (Landroidx/lifecycle/Lifecycle;Lkotlin/jvm/functions/Function0;)V
+	public static final fun doOnDestroy (Landroidx/lifecycle/LifecycleOwner;Lkotlin/jvm/functions/Function0;)V
+	public static final fun doOnPause (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
+	public static final fun doOnPause (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
+	public static synthetic fun doOnPause$default (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static synthetic fun doOnPause$default (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static final fun doOnResume (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
+	public static final fun doOnResume (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
+	public static synthetic fun doOnResume$default (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static synthetic fun doOnResume$default (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static final fun doOnStart (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
+	public static final fun doOnStart (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
+	public static synthetic fun doOnStart$default (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static synthetic fun doOnStart$default (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static final fun doOnStop (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;)V
+	public static final fun doOnStop (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;)V
+	public static synthetic fun doOnStop$default (Landroidx/lifecycle/Lifecycle;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static synthetic fun doOnStop$default (Landroidx/lifecycle/LifecycleOwner;ZLkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
+	public static final fun isDestroyed (Landroidx/lifecycle/Lifecycle;)Z
 }
 
 public final class com/arkivanov/essenty/lifecycle/LifecycleRegistryExtKt {
-	public static final fun create (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static final fun destroy (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static final fun pause (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static final fun resume (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static final fun start (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
-	public static final fun stop (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;)V
+	public static final fun moveTo (Landroidx/lifecycle/LifecycleRegistry;Landroidx/lifecycle/Lifecycle$State;)Landroidx/lifecycle/LifecycleRegistry;
+	public static final fun moveToCreated (Landroidx/lifecycle/LifecycleRegistry;)Landroidx/lifecycle/LifecycleRegistry;
+	public static final fun moveToDestroyed (Landroidx/lifecycle/LifecycleRegistry;)Landroidx/lifecycle/LifecycleRegistry;
+	public static final fun moveToResumed (Landroidx/lifecycle/LifecycleRegistry;)Landroidx/lifecycle/LifecycleRegistry;
+	public static final fun moveToStarted (Landroidx/lifecycle/LifecycleRegistry;)Landroidx/lifecycle/LifecycleRegistry;
 }
 
-public final class com/arkivanov/essenty/lifecycle/LifecycleRegistryKt {
-	public static final fun LifecycleRegistry ()Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;
-	public static final fun LifecycleRegistry (Lcom/arkivanov/essenty/lifecycle/Lifecycle$State;)Lcom/arkivanov/essenty/lifecycle/LifecycleRegistry;
+public abstract interface class com/arkivanov/essenty/lifecycle/LifecycleRegistryOwner : androidx/lifecycle/LifecycleOwner {
+	public abstract fun getLifecycle ()Landroidx/lifecycle/LifecycleRegistry;
+}
+
+public final class com/arkivanov/essenty/lifecycle/LifecycleRegistryOwnerKt {
+	public static final fun created (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;)Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;
+	public static final fun resumed (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;)Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;
+	public static final fun started (Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;)Lcom/arkivanov/essenty/lifecycle/LifecycleRegistryOwner;
 }
 
