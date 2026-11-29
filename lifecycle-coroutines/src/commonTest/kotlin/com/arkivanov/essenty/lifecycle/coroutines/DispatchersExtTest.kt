@@ -29,7 +29,7 @@ class DispatchersExtTest {
     fun GIVEN_Main_dispatcher_changed_WHEN_immediateOrDefault_called_THEN_returns_updated_dispatcher() {
         try {
             Dispatchers.Main.immediate
-        } catch (e: NotImplementedError) {
+        } catch (_: Throwable) {
             return // Only test on platforms where Main dispatcher is supported
         }
 

@@ -11,8 +11,9 @@ internal val MainCoroutineDispatcher.immediateOrFallback: MainCoroutineDispatche
         if (isImmediateSupported) {
             try {
                 return immediate
-            } catch (ignored: UnsupportedOperationException) {
-            } catch (ignored: NotImplementedError) {
+            } catch (_: UnsupportedOperationException) {
+            } catch (_: NotImplementedError) {
+            } catch (_: IllegalStateException) {
             }
 
             isImmediateSupported = false

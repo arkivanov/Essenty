@@ -3,15 +3,16 @@
 essenty = "2.7.1"
 kotlin = "2.3.21"
 kotlinxBinaryCompatibilityValidator = "0.18.2"
-kotlinxCoroutines = "1.9.0"
+kotlinxCoroutines = "1.11.0"
 detektGradlePlugin = "1.23.8"
 junit = "4.13.2"
-androidGradle = "8.13.2"
-androidxLifecycle = "2.6.2"
-androidxSavedstate = "1.2.1"
-jetbrainsKotlinxSerialization = "1.6.3"
-robolectric = "4.9.1"
-reaktive = "2.1.0"
+androidGradle = "9.1.1"
+androidxLifecycle = "2.11.1"
+androidxSavedstate = "1.5.0"
+jetbrainsKotlinxSerialization = "1.11.0"
+robolectric = "4.18.1"
+reaktive = "2.4.0"
+androidBcvBridge = "0.2.0"
 
 [libraries]
 
@@ -25,9 +26,11 @@ detekt-gradleDetektPlug = { group = "io.gitlab.arturbosch.detekt", name = "detek
 
 android-gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradle" }
 
+junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
+
 androidx-lifecycle-lifecycleCommonJava8 = { group = "androidx.lifecycle", name = "lifecycle-common-java8", version.ref = "androidxLifecycle" }
 androidx-lifecycle-lifecycleRuntime = { group = "androidx.lifecycle", name = "lifecycle-runtime", version.ref = "androidxLifecycle" }
-androidx-savedstate-savedstateKtx = { group = "androidx.savedstate", name = "savedstate-ktx", version.ref = "androidxSavedstate" }
+androidx-savedstate-savedstateKtx = { group = "androidx.savedstate", name = "savedstate", version.ref = "androidxSavedstate" }
 
 jetbrains-kotlin-serializationGradlePlug = { group = "org.jetbrains.kotlin", name = "kotlin-serialization", version.ref = "kotlin" }
 jetbrains-kotlinx-kotlinxSerializationCore = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "jetbrainsKotlinxSerialization" }
@@ -36,3 +39,5 @@ jetbrains-kotlinx-kotlinxSerializationJson = { group = "org.jetbrains.kotlinx", 
 robolectric-robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 reaktive-reaktive = { group = "com.badoo.reaktive", name = "reaktive", version.ref = "reaktive" }
+
+tjokinen-androidBcvBridge = { group = "io.github.tjokinen", name = "android-bcv-bridge", version.ref = "androidBcvBridge" }

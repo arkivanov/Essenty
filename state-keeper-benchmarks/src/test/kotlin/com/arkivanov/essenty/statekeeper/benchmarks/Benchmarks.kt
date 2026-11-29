@@ -10,6 +10,7 @@ import com.arkivanov.essenty.statekeeper.deserialize
 import com.arkivanov.essenty.statekeeper.serialize
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
+import org.junit.Test
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.time.measureTime
@@ -17,6 +18,11 @@ import kotlin.time.measureTime
 //@RunWith(RobolectricTestRunner::class)
 @Config(minSdk = Build.VERSION_CODES.TIRAMISU)
 class Benchmarks {
+
+    @Test
+    fun dummy() {
+        // Prevents "test task did not discover any tests to execute" failure
+    }
 
     // Manual run only
 //    @Test

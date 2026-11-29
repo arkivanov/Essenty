@@ -21,7 +21,6 @@ buildscript {
         gradlePluginPortal()
         mavenCentral()
         google()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     }
 
     dependencies {
@@ -30,6 +29,7 @@ buildscript {
         classpath(deps.kotlinx.binaryCompatibilityValidator)
         classpath(deps.detekt.gradleDetektPlug)
         classpath(deps.jetbrains.kotlin.serializationGradlePlug)
+        classpath(deps.tjokinen.androidBcvBridge)
     }
 }
 
@@ -42,7 +42,6 @@ val publicationVersion = deps.versions.essenty.get()
 
 setupDefaults(
     multiplatformConfigurator = {
-        androidTarget()
         jvm()
         js {
             browser()
@@ -52,15 +51,15 @@ setupDefaults(
             browser()
         }
         linuxX64()
-        iosCompat()
+        iosCompat(x64 = null)
         watchosCompat()
         tvosCompat()
         macosCompat()
     },
     androidConfig = AndroidConfig(
         minSdkVersion = 15,
-        compileSdkVersion = 34,
-        targetSdkVersion = 34,
+        compileSdkVersion = 37,
+        targetSdkVersion = 37,
     ),
     publicationConfig = PublicationConfig(
         group = publicationGroup,
@@ -87,6 +86,24 @@ setupCentralPortalUpload(deploymentName = "Essenty $publicationVersion")
 
 setupDetekt()
 ensureUnreachableTasksDisabled()
+
+
+// Workaround for API validation of the Android target in KMP modules:
+// https://github.com/Kotlin/binary-compatibility-validator/issues/312#issuecomment-4873043356
+// -Dsplit_targets enables Android compilation only on Linux, so the android-bcv-bridge tasks follow it.
+// Applies to KMP modules only; Android-only modules (e.g. extensions-android) configure their own tasks.
+subprojects {
+    plugins.withId("io.github.tjokinen.android-bcv-bridge") {
+        plugins.withId("org.jetbrains.kotlin.multiplatform") {
+            afterEvaluate {
+                val compileEnabled = tasks.named("compileAndroidMain").get().enabled
+                listOf("androidApiBuild", "androidApiCheck", "androidApiDump").forEach { taskName ->
+                    tasks.named(taskName).configure { enabled = compileEnabled }
+                }
+            }
+        }
+    }
+}
 
 allprojects {
     repositories {

@@ -4,7 +4,7 @@ import java.util.Base64
 
 plugins {
     id("kotlin-multiplatform")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("com.arkivanov.gradle.setup")
 }
 
