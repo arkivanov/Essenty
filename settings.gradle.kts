@@ -32,6 +32,7 @@ if (!startParameter.projectProperties.containsKey("check_publication")) {
     include(":navigation-event")
     include(":state-keeper")
     include(":state-keeper-benchmarks")
+    include(":view-model")
 } else {
     include(":tools:check-publication")
 }
