@@ -32,18 +32,19 @@ repositories {
     }
 }
 
-android {
-    namespace = "com.arkivanov.essenty.tools.checkpublication"
-}
-
 kotlin {
+    android {
+        namespace = "com.arkivanov.essenty.tools.checkpublication"
+    }
+
     setupSourceSets {
         common.main.dependencies {
             val version = deps.versions.essenty.get()
             implementation("com.arkivanov.essenty:lifecycle:$version")
-            implementation("com.arkivanov.essenty:lifecycle-coroutines:$version")
             implementation("com.arkivanov.essenty:lifecycle-reaktive:$version")
+            implementation("com.arkivanov.essenty:navigation-event:$version")
             implementation("com.arkivanov.essenty:state-keeper:$version")
+            implementation("com.arkivanov.essenty:view-model:$version")
         }
     }
 }
