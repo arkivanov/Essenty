@@ -25,6 +25,19 @@ jobs:
           SONATYPE_USER_NAME: ${{ secrets.SONATYPE_USER_NAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
         run: ./gradlew uploadCentralPortalBundle
+
+  check-publication:
+    name: Check Publication
+    needs: publish
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+      - name: Install Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: 17
       - name: Check publication
         env:
           SONATYPE_USER_NAME: ${{ secrets.SONATYPE_USER_NAME }}
