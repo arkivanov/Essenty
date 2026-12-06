@@ -158,7 +158,7 @@ fun Project.setupCentralPortalUpload(deploymentName: String) {
         description = "Uploads the bundle to the Central Portal and waits for validation. Run after the publish task."
         bundle.set(zipTask.flatMap { it.archiveFile })
         this.deploymentName.set(deploymentName)
-        deploymentIdFile.set(layout.buildDirectory.file("central-portal/deployment-id.txt"))
+        githubOutput.set(providers.environmentVariable("GITHUB_OUTPUT"))
         userName.set(providers.environmentVariable("SONATYPE_USER_NAME"))
         password.set(providers.environmentVariable("SONATYPE_PASSWORD"))
     }
@@ -172,8 +172,9 @@ abstract class UploadCentralPortalBundleTask : DefaultTask() {
     @get:Input
     abstract val deploymentName: Property<String>
 
+    /** When running on GitHub Actions, the deployment ID is exposed as the `deployment-id` step output. */
     @get:Internal
-    abstract val deploymentIdFile: RegularFileProperty
+    abstract val githubOutput: Property<String>
 
     @get:Internal
     abstract val userName: Property<String>
@@ -186,10 +187,7 @@ abstract class UploadCentralPortalBundleTask : DefaultTask() {
         val token = Base64.getEncoder().encodeToString("${userName.get()}:${password.get()}".toByteArray())
         val deploymentId = uploadBundle(token = token)
         logger.lifecycle("Uploaded deployment $deploymentId")
-        deploymentIdFile.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(deploymentId)
-        }
+        githubOutput.orNull?.let { File(it).appendText("deployment-id=$deploymentId\n") }
         awaitValidation(token = token, deploymentId = deploymentId)
     }
 

@@ -33,9 +33,7 @@ jobs:
         env:
           SONATYPE_USER_NAME: ${{ secrets.SONATYPE_USER_NAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-        run: |
-          ./gradlew uploadCentralPortalBundle
-          echo "deployment-id=$(cat build/central-portal/deployment-id.txt)" >> "$GITHUB_OUTPUT"
+        run: ./gradlew uploadCentralPortalBundle
 
   check-publication:
     name: Check Publication
