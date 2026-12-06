@@ -183,7 +183,7 @@ abstract class UploadCentralPortalBundleTask : DefaultTask() {
         val deploymentId = uploadBundle(token = token)
         logger.lifecycle("Uploaded deployment $deploymentId")
         // On GitHub Actions, expose the deployment ID as the `deployment-id` step output
-        System.getenv("GITHUB_OUTPUT")?.takeUnless(String::isBlank)?.let { File(it).appendText("deployment-id=$deploymentId\n") }
+        System.getenv("GITHUB_OUTPUT")?.takeUnless(String::isBlank)?.also { File(it).appendText("deployment-id=$deploymentId\n") }
         awaitValidation(token = token, deploymentId = deploymentId)
     }
 
