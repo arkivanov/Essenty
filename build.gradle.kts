@@ -158,6 +158,7 @@ fun Project.setupCentralPortalUpload(deploymentName: String) {
         description = "Uploads the bundle to the Central Portal and waits for validation. Run after the publish task."
         bundle.set(zipTask.flatMap { it.archiveFile })
         this.deploymentName.set(deploymentName)
+        deploymentIdFile.set(layout.buildDirectory.file("central-portal/deployment-id.txt"))
         userName.set(providers.environmentVariable("SONATYPE_USER_NAME"))
         password.set(providers.environmentVariable("SONATYPE_PASSWORD"))
     }
@@ -172,6 +173,9 @@ abstract class UploadCentralPortalBundleTask : DefaultTask() {
     abstract val deploymentName: Property<String>
 
     @get:Internal
+    abstract val deploymentIdFile: RegularFileProperty
+
+    @get:Internal
     abstract val userName: Property<String>
 
     @get:Internal
@@ -182,6 +186,10 @@ abstract class UploadCentralPortalBundleTask : DefaultTask() {
         val token = Base64.getEncoder().encodeToString("${userName.get()}:${password.get()}".toByteArray())
         val deploymentId = uploadBundle(token = token)
         logger.lifecycle("Uploaded deployment $deploymentId")
+        deploymentIdFile.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(deploymentId)
+        }
         awaitValidation(token = token, deploymentId = deploymentId)
     }
 

@@ -19,8 +19,24 @@ val sonatypePassword =
 val sonatypeToken: String =
     Base64.getEncoder().encodeToString("$sonatypeUserName:$sonatypePassword".toByteArray(Charsets.UTF_8))
 
+val deploymentId = System.getenv("CENTRAL_DEPLOYMENT_ID")?.takeUnless(String::isBlank)
+
+// Prefer the deployment-specific download URL when the ID is known. The generic
+// /deployments/download/ endpoint can time out when several validated deployments
+// exist for the same coordinates.
+val deploymentsUrl =
+    if (deploymentId != null) {
+        "https://central.sonatype.com/api/v1/publisher/deployment/$deploymentId/download/"
+    } else {
+        "https://central.sonatype.com/api/v1/publisher/deployments/download/"
+    }
+
+if (deploymentId != null) {
+    logger.lifecycle("Resolving publications from Central Portal deployment $deploymentId")
+}
+
 repositories {
-    maven("https://central.sonatype.com/api/v1/publisher/deployments/download/") {
+    maven(deploymentsUrl) {
         name = "deployments"
         credentials(HttpHeaderCredentials::class) {
             name = "Authorization"

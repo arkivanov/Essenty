@@ -2,11 +2,19 @@ name: Publish
 
 on:
   workflow_dispatch:
+    inputs:
+      deployment-id:
+        description: Skip upload and only check this existing Central Portal deployment ID
+        required: false
+        type: string
 
 jobs:
   publish:
     name: Publish
+    if: ${{ inputs['deployment-id'] == '' }}
     runs-on: macos-15
+    outputs:
+      deployment-id: ${{ steps.upload.outputs.deployment-id }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -21,14 +29,18 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: ./gradlew publishAllPublicationsToCentralPortalBundleRepository
       - name: Upload to Central Portal
+        id: upload
         env:
           SONATYPE_USER_NAME: ${{ secrets.SONATYPE_USER_NAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-        run: ./gradlew uploadCentralPortalBundle
+        run: |
+          ./gradlew uploadCentralPortalBundle
+          echo "deployment-id=$(cat build/central-portal/deployment-id.txt)" >> "$GITHUB_OUTPUT"
 
   check-publication:
     name: Check Publication
     needs: publish
+    if: ${{ !cancelled() && (inputs['deployment-id'] != '' || needs.publish.result == 'success') }}
     runs-on: macos-15
     steps:
       - name: Checkout
@@ -42,4 +54,5 @@ jobs:
         env:
           SONATYPE_USER_NAME: ${{ secrets.SONATYPE_USER_NAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+          CENTRAL_DEPLOYMENT_ID: ${{ inputs['deployment-id'] || needs.publish.outputs.deployment-id }}
         run: ./gradlew kotlinUpgradeYarnLock :tools:check-publication:build -Pcheck_publication
