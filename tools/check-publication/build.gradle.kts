@@ -19,8 +19,13 @@ val sonatypePassword =
 val sonatypeToken: String =
     Base64.getEncoder().encodeToString("$sonatypeUserName:$sonatypePassword".toByteArray(Charsets.UTF_8))
 
+val deploymentId =
+    System.getenv("CENTRAL_DEPLOYMENT_ID")?.takeUnless(String::isBlank) ?: error("CENTRAL_DEPLOYMENT_ID is not set")
+
+logger.lifecycle("Resolving publications from Central Portal deployment $deploymentId")
+
 repositories {
-    maven("https://central.sonatype.com/api/v1/publisher/deployments/download/") {
+    maven("https://central.sonatype.com/api/v1/publisher/deployment/$deploymentId/download/") {
         name = "deployments"
         credentials(HttpHeaderCredentials::class) {
             name = "Authorization"
