@@ -1,7 +1,7 @@
 [versions]
 
-essenty = "3.0.0-dev01"
-kotlin = "2.3.21"
+essenty = "3.0.0-dev02"
+kotlin = "2.5.0"
 kotlinxBinaryCompatibilityValidator = "0.18.2"
 kotlinxCoroutines = "1.11.0"
 detektGradlePlugin = "1.23.8"
