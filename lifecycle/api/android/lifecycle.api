@@ -41,6 +41,7 @@ public final class com/arkivanov/essenty/lifecycle/LifecycleRegistryExtKt {
 }
 
 public abstract interface class com/arkivanov/essenty/lifecycle/LifecycleRegistryOwner : androidx/lifecycle/LifecycleOwner {
+	public synthetic fun getLifecycle ()Landroidx/lifecycle/Lifecycle;
 	public abstract fun getLifecycle ()Landroidx/lifecycle/LifecycleRegistry;
 }
 

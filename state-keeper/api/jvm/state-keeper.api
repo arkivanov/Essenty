@@ -58,6 +58,7 @@ public final class com/arkivanov/essenty/statekeeper/StateKeeperDispatcherKt {
 }
 
 public abstract interface class com/arkivanov/essenty/statekeeper/StateKeeperDispatcherOwner : com/arkivanov/essenty/statekeeper/StateKeeperOwner {
+	public synthetic fun getStateKeeper ()Lcom/arkivanov/essenty/statekeeper/StateKeeper;
 	public abstract fun getStateKeeper ()Lcom/arkivanov/essenty/statekeeper/StateKeeperDispatcher;
 }
 
