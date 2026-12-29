@@ -78,8 +78,9 @@ internal class DefaultBackDispatcher : BackDispatcher {
     }
 
     override fun cancelPredictiveBack() {
-        progressData?.callback?.onBackCancelled()
+        val callback = progressData?.callback
         progressData = null
+        callback?.onBackCancelled()
     }
 
     private class ProgressData(

@@ -2,6 +2,7 @@ package com.arkivanov.essenty.backhandler
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -309,6 +310,28 @@ class DefaultBackDispatcherTest {
             "progress" to progressEvent2,
             "cancel" to null,
         )
+    }
+
+    @Test
+    fun WHEN_callback_unregisters_itself_on_cancel_THEN_cancelled_once() {
+        var cancellations = 0
+        val callback =
+            object : BackCallback() {
+                override fun onBack() = Unit
+
+                override fun onBackCancelled() {
+                    cancellations++
+                    if (dispatcher.isRegistered(this)) {
+                        dispatcher.unregister(this)
+                    }
+                }
+            }
+
+        dispatcher.register(callback)
+        dispatcher.startPredictiveBack(BackEvent())
+        dispatcher.cancelPredictiveBack()
+
+        assertEquals(1, cancellations)
     }
 
     @Test
